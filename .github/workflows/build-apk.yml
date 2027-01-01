@@ -1,0 +1,39 @@
+name: Build MIQAT TV Debug APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unzip project
+        run: unzip -o MIQAT-TV-Android-Project.zip
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Debug APK
+        working-directory: miqat-tv
+        run: |
+          gradle wrapper --gradle-version 8.7
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
+
+      - name: Upload MIQAT-TV.apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: MIQAT-TV
+          path: miqat-tv/app/build/outputs/apk/debug/app-debug.apk
